@@ -1,0 +1,38 @@
+---
+import AdminConsole from "../../components/AdminConsole";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { readUserSession } from "../../lib/sealed-cookie";
+import { getServerConfig } from "../../lib/server-config";
+import { resolveAdminPageState } from "../../lib/admin-page-state";
+import "../../styles/admin.css";
+
+export const prerender = false;
+
+const pageState = resolveAdminPageState(getServerConfig, () => readUserSession(Astro.cookies));
+const initialSession = pageState.session
+  ? {
+      authenticated: true as const,
+      user: { login: pageState.session.user.login, name: pageState.session.user.name },
+      repository: pageState.session.repository.fullName,
+      expiresAt: pageState.session.expiresAt,
+    }
+  : null;
+---
+
+<SiteLayout title="Archive administration">
+  <section class="page-shell admin-shell">
+    <p class="eyebrow">Archive tools</p>
+    <h1>Admin</h1>
+    {pageState.configurationError ? (
+      <div class="admin-card" role="alert">
+        <h2>Admin is not configured yet</h2>
+        <p>Set GITHUB_APP_CLIENT_ID, GITHUB_REPOSITORY_ID, SITE_URL, and SESSION_SECRET in this deployment's server environment.</p>
+      </div>
+    ) : <AdminConsole client:load initialSession={initialSession} />}
+  </section>
+</SiteLayout>
+
+<style>
+  .admin-shell { padding-block: 64px 110px; }
+  .admin-shell > h1 { margin-bottom: 36px; }
+</style>

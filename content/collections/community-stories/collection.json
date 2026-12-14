@@ -1,0 +1,10 @@
+{
+  "title": "Community stories",
+  "description": "Small moments and shared memories that help a community recognize itself.",
+  "metadata": {
+    "place": { "type": "string", "required": true },
+    "year": { "type": "number", "required": true },
+    "voices": { "type": "string[]", "required": true },
+    "themes": { "type": "enum", "options": ["belonging", "care", "change", "tradition"], "required": true }
+  }
+}

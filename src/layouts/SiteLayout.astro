@@ -1,0 +1,42 @@
+---
+import { siteConfig, themeStyle, typographyStyle, localFontCss } from "../../config/site";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = siteConfig.description } = Astro.props;
+const fontFaces = localFontCss();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={siteConfig.favicon} />
+    <title>{title} · {siteConfig.shortName}</title>
+    {fontFaces && <style set:html={fontFaces} />}
+  </head>
+  <body style={`${themeStyle()}; ${typographyStyle()}`}>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label={`${siteConfig.name} home`}>
+        <img src={siteConfig.logo} alt="" width="38" height="38" />
+        <span>{siteConfig.name}</span>
+      </a>
+      <nav aria-label="Main navigation">
+        {siteConfig.navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <span>{siteConfig.shortName}</span>
+      <span>{siteConfig.description}</span>
+    </footer>
+  </body>
+</html>

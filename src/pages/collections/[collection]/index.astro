@@ -1,0 +1,33 @@
+---
+import EntryCard from "../../../components/EntryCard.astro";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { entriesForCollection, loadArchive } from "../../../lib/archive";
+
+export async function getStaticPaths() {
+  const archive = await loadArchive();
+  return archive.collections.map((collection) => ({ params: { collection: collection.slug } }));
+}
+
+const { collection: collectionSlug } = Astro.params;
+const archive = await loadArchive();
+const collection = archive.collections.find(({ slug }) => slug === collectionSlug);
+if (!collection) throw new Error(`Unknown collection: ${collectionSlug}`);
+const entries = entriesForCollection(archive, collection.slug);
+---
+
+<SiteLayout title={collection.title} description={collection.description}>
+  <section class="page-shell page-intro">
+    <p class="eyebrow"><a href="/collections/">Collections</a> / {collection.slug.replaceAll("-", " ")}</p>
+    <h1>{collection.title}</h1>
+    <p class="entry-description">{collection.description}</p>
+  </section>
+  <section class="page-shell section" aria-label={`${collection.title} entries`}>
+    {entries.length > 0 ? (
+      <div class="entry-grid">
+        {entries.map((entry) => <EntryCard entry={entry} />)}
+      </div>
+    ) : (
+      <p class="entry-description">This collection is ready for its first story.</p>
+    )}
+  </section>
+</SiteLayout>

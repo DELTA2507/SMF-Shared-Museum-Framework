@@ -1,0 +1,9 @@
+{
+  "place": "Northside",
+  "year": 1998,
+  "voices": ["Mara Ellis", "Jon Bell", "Ruth Alvarez"],
+  "themes": "care",
+  "attachments": [
+    { "src": "/images/shared-table-detail.svg", "alt": "A hand-drawn map of the table's route" }
+  ]
+}

@@ -1,0 +1,22 @@
+---
+import CollectionCard from "../../components/CollectionCard.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { entriesForCollection, loadArchive } from "../../lib/archive";
+
+const archive = await loadArchive();
+---
+
+<SiteLayout title="Collections">
+  <section class="page-shell page-intro">
+    <p class="eyebrow">Browse the archive</p>
+    <h1>Collections</h1>
+    <p class="entry-description">Each collection brings together a different thread of shared memory.</p>
+  </section>
+  <section class="page-shell section" aria-label="All collections">
+    <div class="collection-grid">
+      {archive.collections.map((collection, index) => (
+        <CollectionCard collection={collection} count={entriesForCollection(archive, collection.slug).length} index={index} />
+      ))}
+    </div>
+  </section>
+</SiteLayout>

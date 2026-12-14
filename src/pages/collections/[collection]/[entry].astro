@@ -1,0 +1,62 @@
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { loadArchive } from "../../../lib/archive";
+
+export async function getStaticPaths() {
+  const archive = await loadArchive();
+  return archive.entries.map((entry) => ({
+    params: { collection: entry.collection, entry: entry.metadata.slug },
+  }));
+}
+
+const { collection: collectionSlug, entry: entrySlug } = Astro.params;
+const archive = await loadArchive();
+const entry = archive.entries.find(
+  (item) => item.collection === collectionSlug && item.metadata.slug === entrySlug,
+);
+if (!entry) throw new Error(`Unknown archive entry: ${collectionSlug}/${entrySlug}`);
+const collection = archive.collections.find((item) => item.slug === entry.collection);
+const { Content } = entry;
+const customFields = Object.entries(entry.metadata.custom);
+---
+
+<SiteLayout title={entry.metadata.title} description={entry.metadata.description}>
+  <article class="page-shell entry-layout">
+    <div class="entry-content">
+      <p class="eyebrow"><a href={`/collections/${entry.collection}/`}>{collection?.title ?? entry.collection}</a></p>
+      <h1>{entry.metadata.title}</h1>
+      <p class="entry-description">{entry.metadata.description}</p>
+      {entry.metadata.coverImage && <img class="entry-cover detail-cover" src={entry.metadata.coverImage} alt="" />}
+      <div class="prose"><Content /></div>
+      {entry.metadata.attachments.length > 0 && (
+        <section class="attachments" aria-labelledby="attachments-heading">
+          <h2 id="attachments-heading">Related media</h2>
+          <ul class="attachment-list">
+            {entry.metadata.attachments.map((attachment) => (
+              <li><a href={attachment.src}>{attachment.alt}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+    {(entry.metadata.date || customFields.length > 0) && (
+      <aside class="entry-aside" aria-label="Entry details">
+        <h2>Details</h2>
+        <dl class="metadata-list">
+          {entry.metadata.date && (
+            <div><dt>Date</dt><dd><time datetime={entry.metadata.date.toISOString()}>{entry.metadata.date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></dd></div>
+          )}
+          {customFields.map(([name, value]) => (
+            <div><dt>{name.replaceAll("-", " ")}</dt><dd>{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>
+          ))}
+        </dl>
+      </aside>
+    )}
+  </article>
+</SiteLayout>
+
+<style>
+  .detail-cover { margin-block: 28px; }
+  .attachments { margin-top: 34px; }
+  .attachments h2 { font-size: 1.55rem; }
+</style>

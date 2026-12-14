@@ -1,0 +1,21 @@
+---
+import type { CollectionInfo } from "../lib/archive";
+
+interface Props {
+  collection: CollectionInfo;
+  count: number;
+  index: number;
+}
+
+const { collection, count, index } = Astro.props;
+---
+
+<a class="collection-card" href={`/collections/${collection.slug}/`}>
+  <span class="card-index">{String(index + 1).padStart(2, "0")}</span>
+  <div>
+    <p class="eyebrow">{count} {count === 1 ? "story" : "stories"}</p>
+    <h3>{collection.title}</h3>
+    <p>{collection.description}</p>
+  </div>
+  <span class="card-arrow" aria-hidden="true">↗</span>
+</a>

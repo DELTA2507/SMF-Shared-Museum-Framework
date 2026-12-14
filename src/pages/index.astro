@@ -1,16 +1,52 @@
 ---
+import CollectionSummary from "../components/CollectionSummary";
+import CollectionCard from "../components/CollectionCard.astro";
+import EntryCard from "../components/EntryCard.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { entriesForCollection, loadArchive } from "../lib/archive";
+
+const archive = await loadArchive();
+const featuredEntries = archive.entries.slice(0, 3);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<SiteLayout title="A place for shared stories">
+  <section class="page-shell hero">
+    <p class="eyebrow">A living archive</p>
+    <h1>Every place holds more than one story.</h1>
+    <p>{"SMF brings people, memories, and everyday history together in an open archive made to grow with its community."}</p>
+    <CollectionSummary collections={archive.collections.length} entries={archive.entries.length} />
+  </section>
+
+  <section class="page-shell section" aria-labelledby="collections-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Explore the archive</p>
+        <h2 id="collections-heading">Collections</h2>
+      </div>
+      <a class="text-link" href="/collections/">View all collections <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="collection-grid">
+      {archive.collections.map((collection, index) => (
+        <CollectionCard collection={collection} count={entriesForCollection(archive, collection.slug).length} index={index} />
+      ))}
+    </div>
+  </section>
+
+  <section class="page-shell section" aria-labelledby="stories-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Recently gathered</p>
+        <h2 id="stories-heading">Stories from here</h2>
+      </div>
+    </div>
+    <div class="entry-grid">
+      {featuredEntries.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .archive-summary { display: flex; align-items: center; gap: 10px; margin-top: 36px; color: var(--color-muted); font-size: .86rem; }
+  .archive-summary span:not(.summary-divider) { color: var(--color-primary); font-weight: 700; }
+  .summary-divider { color: var(--color-border); }
+</style>

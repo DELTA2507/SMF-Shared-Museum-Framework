@@ -1,0 +1,23 @@
+---
+import type { ArchiveEntry } from "../lib/archive";
+
+interface Props {
+  entry: ArchiveEntry;
+}
+
+const { entry } = Astro.props;
+const href = `/collections/${entry.collection}/${entry.metadata.slug}/`;
+---
+
+<article class="entry-card">
+  <a class="entry-card-link" href={href}>
+    {entry.metadata.coverImage && (
+      <img class="entry-cover" src={entry.metadata.coverImage} alt="" loading="lazy" />
+    )}
+    <div class="entry-card-copy">
+      <p class="eyebrow">{entry.collection.replaceAll("-", " ")}</p>
+      <h3>{entry.metadata.title}</h3>
+      <p>{entry.metadata.description}</p>
+    </div>
+  </a>
+</article>
