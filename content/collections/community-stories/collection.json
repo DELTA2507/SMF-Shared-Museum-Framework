@@ -1,10 +1,29 @@
 {
   "title": "Community stories",
   "description": "Small moments and shared memories that help a community recognize itself.",
+  "coverImage": "/images/imagen-bamboos-zoologico-6a1e852f.jpg",
   "metadata": {
-    "place": { "type": "string", "required": true },
-    "year": { "type": "number", "required": true },
-    "voices": { "type": "string[]", "required": true },
-    "themes": { "type": "enum", "options": ["belonging", "care", "change", "tradition"], "required": true }
+    "place": {
+      "type": "string",
+      "required": true
+    },
+    "year": {
+      "type": "number",
+      "required": true
+    },
+    "voices": {
+      "type": "string[]",
+      "required": true
+    },
+    "themes": {
+      "type": "enum",
+      "required": true,
+      "options": [
+        "belonging",
+        "care",
+        "change",
+        "tradition"
+      ]
+    }
   }
 }
